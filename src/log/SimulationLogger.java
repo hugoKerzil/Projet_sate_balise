@@ -42,7 +42,7 @@ public class SimulationLogger implements TransmissionEventListener {
                 .append(event.getTransmittedData().size())
                 .append(" donnée(s))");
 
-        for (Data d : event.getTransmittedData()) {
+        for (Data<?> d : event.getTransmittedData()) {
             sb.append(" | ").append(d.getType()).append(": ").append(d.getDetails());
         }
 

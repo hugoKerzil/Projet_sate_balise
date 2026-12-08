@@ -2,12 +2,9 @@ package view;
 
 import java.awt.*;
 import java.awt.geom.Path2D;
-import lombok.Getter;
 import model.entity.Tracker;
-import nicellipse.component.NiBasicComponent;
 import nicellipse.component.NiSpace;
 
-@Getter
 public class TrackerView extends NiSpace {
     public Tracker getTracker() {
         return tracker;
@@ -20,14 +17,17 @@ public class TrackerView extends NiSpace {
         this.tracker = tracker;
         setOpaque(false);
         setSize(76, 54);
-        setLocation(tracker.getX(), tracker.getY());
+        setLocation(tracker.getX() - getWidth() / 2, tracker.getY());
     }
 
-    public void update(int oceanWidth, int oceanHeight) {
-        int maxX = Math.max(0, oceanWidth - getWidth());
-        int maxY = Math.max(0, oceanHeight - getHeight());
-        tracker.move(maxX, maxY);
-        setLocation(tracker.getX(), tracker.getY());
+    /**
+     * Recopie la position du modèle (x = centre de la balise, y = profondeur).
+     * Le dessin est maintenu entièrement visible dans l'océan.
+     */
+    public void refresh(int oceanWidth) {
+        int maxLeft = Math.max(0, oceanWidth - getWidth());
+        int left = Math.clamp(tracker.getX() - getWidth() / 2, 0, maxLeft);
+        setLocation(left, tracker.getY());
     }
 
     @Override

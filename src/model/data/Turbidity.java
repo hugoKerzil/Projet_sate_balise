@@ -1,14 +1,10 @@
 package model.data;
 
-public class Turbidity implements Data {
-    private final int value;
+public class Turbidity extends AbstractData<Integer> {
+    private final int ntu;
 
-    public Turbidity(int value) {
-        this.value = value;
-    }
-
-    public int getValueInt() {
-        return value;
+    public Turbidity(int ntu) {
+        this.ntu = ntu;
     }
 
     @Override
@@ -17,17 +13,12 @@ public class Turbidity implements Data {
     }
 
     @Override
-    public Object getValue() {
-        return value;
+    public Integer getValue() {
+        return ntu;
     }
 
     @Override
     public String getDetails() {
-        return value + " NTU";
-    }
-
-    @Override
-    public String toString() {
-        return getType() + " : " + getDetails();
+        return ntu + " NTU";
     }
 }

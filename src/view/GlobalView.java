@@ -1,39 +1,43 @@
 package view;
 
-import eventHandler.DataTransmissionEvent;
-import eventHandler.EventHandler;
-import log.SimulationLogger;
-
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import javax.swing.Timer;
-import lombok.Getter;
+import java.util.Optional;
+import model.Simulation;
 import model.entity.Satellite;
 import model.entity.Tracker;
 import nicellipse.component.NiSpace;
 
-@Getter
+/**
+ * Vue principale : le ciel en haut, l'océan en bas, et les liens de transmission par-dessus.
+ * <p>
+ * Elle ne contient aucune règle métier : elle se contente d'afficher l'état de la {@link Simulation}
+ * à chaque appel de {@link #refresh()}.
+ */
 public class GlobalView extends NiSpace {
 
     private static final double SKY_RATIO = 0.55;
 
     private final SkyView skyView;
     private final OceanView oceanView;
-    private final EventHandler eventHandler;
-    private final Timer timer;
 
-    public GlobalView(int width, int height) {
+    public SkyView getSkyView() {
+        return skyView;
+    }
+
+    public OceanView getOceanView() {
+        return oceanView;
+    }
+
+    public GlobalView(Simulation simulation, int width, int height) {
         super("Global", new Dimension(width, height));
         setLayout(null);
         setPreferredSize(new Dimension(width, height));
         setSize(width, height);
-
-        this.eventHandler = new EventHandler();
-        this.eventHandler.registerListener(DataTransmissionEvent.class, new SimulationLogger());
 
         this.skyView = new SkyView();
         this.oceanView = new OceanView();
@@ -42,12 +46,12 @@ public class GlobalView extends NiSpace {
         add(oceanView);
         doLayout();
 
-        this.timer = new Timer(20, e -> {
-            skyView.update();
-            oceanView.update();
-            handleTransmissions();
-            repaint();
-        });
+        for (Satellite satellite : simulation.getSatellites()) {
+            skyView.addSatellite(satellite);
+        }
+        for (Tracker tracker : simulation.getTrackers()) {
+            oceanView.addTracker(tracker);
+        }
     }
 
     @Override
@@ -59,37 +63,11 @@ public class GlobalView extends NiSpace {
         oceanView.setBounds(0, skyHeight, w, h - skyHeight);
     }
 
-    public void addSatellite(Satellite satellite) {
-        skyView.addSatellite(satellite);
-    }
-
-    public void addTracker(Tracker tracker) {
-        oceanView.addTracker(tracker);
-    }
-
-    public void start() {
-        timer.start();
-    }
-
-    public void stop() {
-        timer.stop();
-    }
-
-    private void handleTransmissions() {
-        for (TrackerView tv : oceanView.getTrackerViews()) {
-            Tracker tracker = tv.getTracker();
-            if (tracker != null && tracker.isWaitingAtSurface()) {
-                int txCenter = tv.getX() + tv.getWidth() / 2;
-                for (SatelliteView sv : skyView.getSatelliteViews()) {
-                    int satLeft = sv.getX();
-                    int satRight = sv.getX() + sv.getWidth();
-                    if (txCenter >= satLeft && txCenter <= satRight) {
-                        tracker.transmitTo(sv.getSatellite(), eventHandler);
-                        break;
-                    }
-                }
-            }
-        }
+    /** Met à jour l'affichage à partir de l'état courant du modèle. */
+    public void refresh() {
+        skyView.refresh();
+        oceanView.refresh();
+        repaint();
     }
 
     @Override
@@ -100,12 +78,12 @@ public class GlobalView extends NiSpace {
 
         int oceanOffsetY = oceanView.getY();
         for (TrackerView tv : oceanView.getTrackerViews()) {
-            Tracker tracker = tv.getTracker();
-            if (tracker != null && tracker.isTransmitting() && tracker.getActiveSatelliteId() != null) {
+            Optional<Satellite> linked = tv.getTracker().getLinkedSatellite();
+            if (linked.isPresent()) {
                 int tx = tv.getX() + tv.getWidth() / 2;
                 int ty = oceanOffsetY + tv.getY() + 6;
                 for (SatelliteView sv : skyView.getSatelliteViews()) {
-                    if (tracker.getActiveSatelliteId().equals(sv.getSatellite().getId())) {
+                    if (sv.getSatellite() == linked.get()) {
                         int sx = sv.getX() + sv.getWidth() / 2;
                         int sy = sv.getY() + sv.getHeight() / 2;
                         g2.setColor(new Color(110, 245, 255, 210));
