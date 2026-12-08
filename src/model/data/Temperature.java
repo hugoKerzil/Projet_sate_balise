@@ -1,6 +1,6 @@
 package model.data;
 
-public class Temperature implements Data {
+public class Temperature extends AbstractData<Double> {
     private final double celsius;
 
     public Temperature(double celsius) {
@@ -13,17 +13,12 @@ public class Temperature implements Data {
     }
 
     @Override
-    public Object getValue() {
+    public Double getValue() {
         return celsius;
     }
 
     @Override
     public String getDetails() {
         return String.format("%.1f °C", celsius);
-    }
-
-    @Override
-    public String toString() {
-        return getType() + " : " + getDetails();
     }
 }

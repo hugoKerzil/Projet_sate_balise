@@ -1,7 +1,12 @@
 package model.data;
 
-public interface Data {
+/**
+ * Mesure océanographique typée et immuable.
+ *
+ * @param <T> type de la valeur mesurée
+ */
+public interface Data<T> {
     String getType();
-    Object getValue();
+    T getValue();
     String getDetails();
 }

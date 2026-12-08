@@ -3,27 +3,28 @@ package view;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
-import lombok.Getter;
 import model.entity.Satellite;
-import nicellipse.component.NiBasicComponent;
 import nicellipse.component.NiSpace;
 
-@Getter
 public class SatelliteView extends NiSpace {
 
     private final Satellite satellite;
+
+    public Satellite getSatellite() {
+        return satellite;
+    }
 
     public SatelliteView(Satellite satellite) {
         super("Satellite" + satellite.getId(), new Dimension(72, 72));
         this.satellite = satellite;
         setOpaque(false);
         setSize(72, 72);
-        setLocation(satellite.getX(), satellite.getY());
+        refresh();
     }
 
-    public void update(int skyWidth, int skyHeight) {
-        satellite.move(skyWidth, skyHeight);
-        setLocation(satellite.getX(), satellite.getY());
+    /** Recopie la position du modèle (x = centre du satellite). */
+    public void refresh() {
+        setLocation(satellite.getX() - getWidth() / 2, satellite.getY());
     }
 
     @Override

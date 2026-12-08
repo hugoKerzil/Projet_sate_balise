@@ -2,7 +2,7 @@ package eventHandler;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -23,22 +23,20 @@ public class EventHandler {
             return;
         }
         Set<Object> listeners = registry.get(event.getClass());
-        if (listeners == null) {
+        if (listeners == null || listeners.isEmpty()) {
             return;
         }
-        Iterator<Object> itor = listeners.iterator();
-        while (itor.hasNext()) {
-            event.sendTo(itor.next());
+        // Copie défensive pour autoriser un désabonnement pendant la notification
+        for (Object listener : List.copyOf(listeners)) {
+            event.sendTo(listener);
         }
     }
 
     public void registerListener(Class<? extends AbstractEvent> whichEventType, Object listener) {
-        Set<Object> set = registry.get(whichEventType);
-        if (set == null) {
-            set = new HashSet<>();
-            registry.put(whichEventType, set);
+        if (whichEventType == null || listener == null) {
+            return;
         }
-        set.add(listener);
+        registry.computeIfAbsent(whichEventType, k -> new HashSet<>()).add(listener);
     }
 
     public void unregisterListener(Class<? extends AbstractEvent> whichEventType, Object listener) {

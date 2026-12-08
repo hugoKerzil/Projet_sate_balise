@@ -10,15 +10,34 @@ import nicellipse.component.NiSpace;
 
 public class OceanView extends NiSpace {
 
+    private static final class Bubble {
+        final int x;
+        int y;
+        final int size;
+
+        Bubble(int x, int y, int size) {
+            this.x = x;
+            this.y = y;
+            this.size = size;
+        }
+
+        void rise(int oceanHeight) {
+            y -= 1;
+            if (y < 8) {
+                y = Math.max(20, oceanHeight - 10);
+            }
+        }
+    }
+
     private final List<TrackerView> trackerViews = new ArrayList<>();
-    private final List<int[]> bubbles = new ArrayList<>();
+    private final List<Bubble> bubbles = new ArrayList<>();
 
     public OceanView() {
         super("OceanView", new Dimension());
         setLayout(null);
         Random rand = new Random(12);
         for (int i = 0; i < 22; i++) {
-            bubbles.add(new int[]{rand.nextInt(1200), 20 + rand.nextInt(300), rand.nextInt(4) + 2});
+            bubbles.add(new Bubble(rand.nextInt(1200), 20 + rand.nextInt(300), rand.nextInt(4) + 2));
         }
     }
 
@@ -32,19 +51,17 @@ public class OceanView extends NiSpace {
         return trackerViews;
     }
 
-    public void update() {
+    /** Recopie la position des balises depuis le modèle et anime les bulles (purement décoratives). */
+    public void refresh() {
         int w = getWidth();
         int h = getHeight();
 
         for (TrackerView tv : trackerViews) {
-            tv.update(w, h);
+            tv.refresh(w);
         }
 
-        for (int[] b : bubbles) {
-            b[1] -= 1;
-            if (b[1] < 8) {
-                b[1] = Math.max(20, h - 10);
-            }
+        for (Bubble b : bubbles) {
+            b.rise(h);
         }
     }
 
@@ -82,8 +99,8 @@ public class OceanView extends NiSpace {
         }
 
         g2.setColor(new Color(200, 240, 255, 70));
-        for (int[] b : bubbles) {
-            g2.drawOval(b[0] % Math.max(1, w), b[1] % Math.max(1, h), b[2], b[2]);
+        for (Bubble b : bubbles) {
+            g2.drawOval(b.x % Math.max(1, w), b.y % Math.max(1, h), b.size, b.size);
         }
 
         Path2D wave = new Path2D.Double();

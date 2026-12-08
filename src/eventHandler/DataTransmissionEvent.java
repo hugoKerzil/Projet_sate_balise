@@ -11,9 +11,9 @@ public class DataTransmissionEvent extends AbstractEvent {
 
     private final Tracker tracker;
     private final Satellite satellite;
-    private final List<Data> transmittedData;
+    private final List<Data<?>> transmittedData;
 
-    public DataTransmissionEvent(Tracker tracker, Satellite satellite, List<Data> transmittedData) {
+    public DataTransmissionEvent(Tracker tracker, Satellite satellite, List<Data<?>> transmittedData) {
         super(tracker);
         this.tracker = tracker;
         this.satellite = satellite;
@@ -28,7 +28,7 @@ public class DataTransmissionEvent extends AbstractEvent {
         return satellite;
     }
 
-    public List<Data> getTransmittedData() {
+    public List<Data<?>> getTransmittedData() {
         return transmittedData;
     }
 

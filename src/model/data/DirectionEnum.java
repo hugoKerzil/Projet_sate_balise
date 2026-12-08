@@ -1,8 +1,8 @@
 package model.data;
 
 public enum DirectionEnum {
-    NORD,
+    NORTH,
     SOUTH,
-    EST,
-    WEST,
+    EAST,
+    WEST
 }
