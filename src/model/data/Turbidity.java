@@ -1,26 +1,33 @@
 package model.data;
 
-import lombok.Getter;
-import lombok.Setter;
+public class Turbidity implements Data {
+    private final int value;
 
-@Getter
-@Setter
-public class Turbidity  implements Data{
+    public Turbidity(int value) {
+        this.value = value;
+    }
 
-    private int value;
-
-    @Override
-    public String getType() {
-        return "";
+    public int getValueInt() {
+        return value;
     }
 
     @Override
-    public String getDetails() {
-        return "";
+    public String getType() {
+        return "Turbidité";
     }
 
     @Override
     public Object getValue() {
-        return "";
+        return value;
+    }
+
+    @Override
+    public String getDetails() {
+        return value + " NTU";
+    }
+
+    @Override
+    public String toString() {
+        return getType() + " : " + getDetails();
     }
 }

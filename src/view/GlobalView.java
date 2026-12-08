@@ -1,5 +1,9 @@
 package view;
 
+import eventHandler.DataTransmissionEvent;
+import eventHandler.EventHandler;
+import log.SimulationLogger;
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -19,6 +23,7 @@ public class GlobalView extends NiSpace {
 
     private final SkyView skyView;
     private final OceanView oceanView;
+    private final EventHandler eventHandler;
     private final Timer timer;
 
     public GlobalView(int width, int height) {
@@ -26,6 +31,9 @@ public class GlobalView extends NiSpace {
         setLayout(null);
         setPreferredSize(new Dimension(width, height));
         setSize(width, height);
+
+        this.eventHandler = new EventHandler();
+        this.eventHandler.registerListener(DataTransmissionEvent.class, new SimulationLogger());
 
         this.skyView = new SkyView();
         this.oceanView = new OceanView();
@@ -37,6 +45,7 @@ public class GlobalView extends NiSpace {
         this.timer = new Timer(20, e -> {
             skyView.update();
             oceanView.update();
+            handleTransmissions();
             repaint();
         });
     }
@@ -66,25 +75,43 @@ public class GlobalView extends NiSpace {
         timer.stop();
     }
 
+    private void handleTransmissions() {
+        for (TrackerView tv : oceanView.getTrackerViews()) {
+            Tracker tracker = tv.getTracker();
+            if (tracker != null && tracker.isWaitingAtSurface()) {
+                int txCenter = tv.getX() + tv.getWidth() / 2;
+                for (SatelliteView sv : skyView.getSatelliteViews()) {
+                    int satLeft = sv.getX();
+                    int satRight = sv.getX() + sv.getWidth();
+                    if (txCenter >= satLeft && txCenter <= satRight) {
+                        tracker.transmitTo(sv.getSatellite(), eventHandler);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
     @Override
     protected void paintChildren(Graphics g) {
         super.paintChildren(g);
-        // Dessine les faisceaux de transmission par-dessus les deux sous-vues
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         int oceanOffsetY = oceanView.getY();
         for (TrackerView tv : oceanView.getTrackerViews()) {
-            if (tv.getTracker().getY() <= 14) {
+            Tracker tracker = tv.getTracker();
+            if (tracker != null && tracker.isTransmitting() && tracker.getActiveSatelliteId() != null) {
                 int tx = tv.getX() + tv.getWidth() / 2;
                 int ty = oceanOffsetY + tv.getY() + 6;
                 for (SatelliteView sv : skyView.getSatelliteViews()) {
-                    int sx = sv.getX() + sv.getWidth() / 2;
-                    int sy = sv.getY() + sv.getHeight() / 2;
-                    if (Math.abs(tx - sx) < 130) {
-                        g2.setColor(new Color(110, 245, 255, 150));
-                        g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10f, new float[]{5f, 5f}, 0f));
+                    if (tracker.getActiveSatelliteId().equals(sv.getSatellite().getId())) {
+                        int sx = sv.getX() + sv.getWidth() / 2;
+                        int sy = sv.getY() + sv.getHeight() / 2;
+                        g2.setColor(new Color(110, 245, 255, 210));
+                        g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10f, new float[]{6f, 5f}, 0f));
                         g2.drawLine(tx, ty, sx, sy);
+                        break;
                     }
                 }
             }

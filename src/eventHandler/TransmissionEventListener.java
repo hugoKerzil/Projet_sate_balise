@@ -1,4 +1,5 @@
 package eventHandler;
 
-public class TransmissionEventListener {
+public interface TransmissionEventListener {
+    void onDataTransmission(DataTransmissionEvent event);
 }

@@ -1,28 +1,40 @@
 package model.data;
 
-import lombok.Getter;
-import lombok.Setter;
-
-@Getter
-@Setter
 public class Stream implements Data {
+    private final int vitesse;
+    private final DirectionEnum direction;
 
-    private int vitesse;
+    public Stream(int vitesse, DirectionEnum direction) {
+        this.vitesse = vitesse;
+        this.direction = direction;
+    }
 
-    private DirectionEnum direction;
+    public int getVitesse() {
+        return vitesse;
+    }
+
+    public DirectionEnum getDirection() {
+        return direction;
+    }
 
     @Override
     public String getType() {
-        return "";
+        return "Courant";
     }
 
     @Override
     public Object getValue() {
-        return null;
+        return vitesse;
     }
 
     @Override
     public String getDetails() {
-        return "";
+        String dirLabel = (direction != null) ? direction.toString() : "N/A";
+        return vitesse + " m/s (" + dirLabel + ")";
+    }
+
+    @Override
+    public String toString() {
+        return getType() + " : " + getDetails();
     }
 }

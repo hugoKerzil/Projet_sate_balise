@@ -1,26 +1,29 @@
 package model.data;
 
-import lombok.Getter;
-import lombok.Setter;
-
-@Getter
-@Setter
 public class Temperature implements Data {
+    private final double celsius;
 
-    private int value;
-
-    @Override
-    public String getType() {
-        return "";
+    public Temperature(double celsius) {
+        this.celsius = celsius;
     }
 
     @Override
-    public String getDetails() {
-        return "";
+    public String getType() {
+        return "Température";
     }
 
     @Override
     public Object getValue() {
-        return "";
+        return celsius;
+    }
+
+    @Override
+    public String getDetails() {
+        return String.format("%.1f °C", celsius);
+    }
+
+    @Override
+    public String toString() {
+        return getType() + " : " + getDetails();
     }
 }

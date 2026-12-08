@@ -1,26 +1,29 @@
 package model.data;
 
-import lombok.Getter;
-import lombok.Setter;
-
-@Getter
-@Setter
 public class Salinity implements Data {
+    private final double psu;
 
-    private int value;
-
-    @Override
-    public String getType() {
-        return "";
+    public Salinity(double psu) {
+        this.psu = psu;
     }
 
     @Override
-    public String getDetails() {
-        return "";
+    public String getType() {
+        return "Salinité";
     }
 
     @Override
     public Object getValue() {
-        return "";
+        return psu;
+    }
+
+    @Override
+    public String getDetails() {
+        return String.format("%.2f PSU", psu);
+    }
+
+    @Override
+    public String toString() {
+        return getType() + " : " + getDetails();
     }
 }
