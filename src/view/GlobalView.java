@@ -8,6 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.Optional;
 import model.Simulation;
+import model.World;
 import model.entity.Satellite;
 import model.entity.Tracker;
 import nicellipse.component.NiSpace;
@@ -22,6 +23,7 @@ public class GlobalView extends NiSpace {
 
     private static final double SKY_RATIO = 0.55;
 
+    private final World world;
     private final SkyView skyView;
     private final OceanView oceanView;
 
@@ -39,6 +41,7 @@ public class GlobalView extends NiSpace {
         setPreferredSize(new Dimension(width, height));
         setSize(width, height);
 
+        this.world = simulation.getWorld();
         this.skyView = new SkyView();
         this.oceanView = new OceanView();
 
@@ -65,8 +68,8 @@ public class GlobalView extends NiSpace {
 
     /** Met à jour l'affichage à partir de l'état courant du modèle. */
     public void refresh() {
-        skyView.refresh();
-        oceanView.refresh();
+        skyView.refresh(world);
+        oceanView.refresh(world);
         repaint();
     }
 
