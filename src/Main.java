@@ -1,5 +1,7 @@
 import eventHandler.DataTransmissionEvent;
+import java.awt.BorderLayout;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import log.SimulationLogger;
@@ -8,10 +10,12 @@ import model.World;
 import model.entity.Satellite;
 import model.entity.Tracker;
 import view.GlobalView;
+import view.LogView;
 
 public class Main {
     private static final int WINDOW_WIDTH = 1000;
-    private static final int WINDOW_HEIGHT = 680;
+    private static final int SIMULATION_HEIGHT = 680;
+    private static final int LOG_HEIGHT = 150;
     /** Profondeur logique de l'océan (0 = surface), adaptée à la hauteur de l'OceanView. */
     private static final int OCEAN_DEPTH = 250;
     private static final int TICK_MS = 20;
@@ -40,9 +44,15 @@ public class Main {
             JFrame frame = new JFrame("Satellite & Balises");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-            GlobalView globalView = new GlobalView(simulation, WINDOW_WIDTH, WINDOW_HEIGHT);
+            GlobalView globalView = new GlobalView(simulation, WINDOW_WIDTH, SIMULATION_HEIGHT);
+            LogView logView = new LogView(WINDOW_WIDTH, LOG_HEIGHT);
+            simulation.getEventHandler().registerListener(DataTransmissionEvent.class, logView);
 
-            frame.setContentPane(globalView);
+            JPanel root = new JPanel(new BorderLayout());
+            root.add(globalView, BorderLayout.CENTER);
+            root.add(logView, BorderLayout.SOUTH);
+
+            frame.setContentPane(root);
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);

@@ -4,12 +4,13 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import model.World;
 import model.entity.Satellite;
 import nicellipse.component.NiSpace;
 
 public class SkyView extends NiSpace {
 
-    private record Star(int x, int y, int size) {}
+    private record Star(double xRatio, double yRatio, int size) {}
 
     private final List<SatelliteView> satelliteViews = new ArrayList<>();
     private final List<Star> stars = new ArrayList<>();
@@ -19,7 +20,7 @@ public class SkyView extends NiSpace {
         setLayout(null);
         Random rand = new Random(42);
         for (int i = 0; i < 35; i++) {
-            stars.add(new Star(rand.nextInt(1200), rand.nextInt(260), rand.nextInt(2) + 1));
+            stars.add(new Star(rand.nextDouble(), rand.nextDouble() * 0.78, rand.nextInt(2) + 1));
         }
     }
 
@@ -33,10 +34,11 @@ public class SkyView extends NiSpace {
         return satelliteViews;
     }
 
-    /** Recopie la position des satellites depuis le modèle. */
-    public void refresh() {
+    /** Projette la position des satellites sur la largeur actuelle du ciel. */
+    public void refresh(World world) {
+        int w = getWidth();
         for (SatelliteView satView : satelliteViews) {
-            satView.refresh();
+            satView.refresh(w, world);
         }
     }
 
@@ -56,8 +58,10 @@ public class SkyView extends NiSpace {
         // Étoiles discrètes en haute altitude
         g2.setColor(new Color(255, 255, 255, 130));
         for (Star s : stars) {
-            if (s.y() < h - 25) {
-                g2.fillOval(s.x() % Math.max(1, w), s.y(), s.size(), s.size());
+            int sx = (int) (s.xRatio() * w);
+            int sy = (int) (s.yRatio() * h);
+            if (sy < h - 25) {
+                g2.fillOval(sx, sy, s.size(), s.size());
             }
         }
 
