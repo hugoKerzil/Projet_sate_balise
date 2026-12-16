@@ -8,7 +8,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.Optional;
 import model.Simulation;
-import model.World;
 import model.entity.Satellite;
 import model.entity.Tracker;
 import nicellipse.component.NiSpace;
@@ -23,7 +22,7 @@ public class GlobalView extends NiSpace {
 
     private static final double SKY_RATIO = 0.55;
 
-    private final World world;
+    private final Simulation simulation;
     private final SkyView skyView;
     private final OceanView oceanView;
 
@@ -37,11 +36,11 @@ public class GlobalView extends NiSpace {
 
     public GlobalView(Simulation simulation, int width, int height) {
         super("Global", new Dimension(width, height));
+        this.simulation = simulation;
         setLayout(null);
         setPreferredSize(new Dimension(width, height));
         setSize(width, height);
 
-        this.world = simulation.getWorld();
         this.skyView = new SkyView();
         this.oceanView = new OceanView();
 
@@ -49,12 +48,8 @@ public class GlobalView extends NiSpace {
         add(oceanView);
         doLayout();
 
-        for (Satellite satellite : simulation.getSatellites()) {
-            skyView.addSatellite(satellite);
-        }
-        for (Tracker tracker : simulation.getTrackers()) {
-            oceanView.addTracker(tracker);
-        }
+        skyView.syncWith(simulation.getSatellites(), simulation.getWorld());
+        oceanView.syncWith(simulation.getTrackers(), simulation.getWorld());
     }
 
     @Override
@@ -68,8 +63,8 @@ public class GlobalView extends NiSpace {
 
     /** Met à jour l'affichage à partir de l'état courant du modèle. */
     public void refresh() {
-        skyView.refresh(world);
-        oceanView.refresh(world);
+        skyView.syncWith(simulation.getSatellites(), simulation.getWorld());
+        oceanView.syncWith(simulation.getTrackers(), simulation.getWorld());
         repaint();
     }
 

@@ -1,21 +1,22 @@
 import eventHandler.DataTransmissionEvent;
-import java.awt.BorderLayout;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
+import lang.CommandParser;
+import lang.SimulationCommandContext;
+import lang.ast.Program;
 import log.SimulationLogger;
 import model.Simulation;
 import model.World;
 import model.entity.Satellite;
 import model.entity.Tracker;
+import view.CommandBarView;
 import view.GlobalView;
-import view.LogView;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class Main {
     private static final int WINDOW_WIDTH = 1000;
-    private static final int SIMULATION_HEIGHT = 680;
-    private static final int LOG_HEIGHT = 150;
+    private static final int WINDOW_HEIGHT = 680;
     /** Profondeur logique de l'océan (0 = surface), adaptée à la hauteur de l'OceanView. */
     private static final int OCEAN_DEPTH = 250;
     private static final int TICK_MS = 20;
@@ -39,27 +40,41 @@ public class Main {
 
         simulation.getEventHandler().registerListener(DataTransmissionEvent.class, new SimulationLogger());
 
+        AtomicBoolean running = new AtomicBoolean(true);
+
         // --- Vue + horloge ---
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Satellite & Balises");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setLayout(new BorderLayout());
 
-            GlobalView globalView = new GlobalView(simulation, WINDOW_WIDTH, SIMULATION_HEIGHT);
-            LogView logView = new LogView(WINDOW_WIDTH, LOG_HEIGHT);
-            simulation.getEventHandler().registerListener(DataTransmissionEvent.class, logView);
+            GlobalView globalView = new GlobalView(simulation, WINDOW_WIDTH, WINDOW_HEIGHT);
+            SimulationCommandContext ctx = new SimulationCommandContext(simulation, globalView, running);
+            CommandParser parser = new CommandParser();
 
-            JPanel root = new JPanel(new BorderLayout());
-            root.add(globalView, BorderLayout.CENTER);
-            root.add(logView, BorderLayout.SOUTH);
+            final CommandBarView[] barHolder = new CommandBarView[1];
+            CommandBarView commandBarView = new CommandBarView(rawText -> {
+                try {
+                    Program program = parser.parseScript(rawText.replace(";", "\n"));
+                    program.execute(ctx);
+                    barHolder[0].setSuccess(rawText);
+                } catch (Exception ex) {
+                    barHolder[0].setError(ex.getMessage());
+                }
+            });
+            barHolder[0] = commandBarView;
 
-            frame.setContentPane(root);
+            frame.add(globalView, BorderLayout.CENTER);
+            frame.add(commandBarView, BorderLayout.SOUTH);
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
 
             new Timer(TICK_MS, e -> {
-                simulation.tick();
-                globalView.refresh();
+                if (running.get()) {
+                    simulation.tick();
+                    globalView.refresh();
+                }
             }).start();
         });
     }

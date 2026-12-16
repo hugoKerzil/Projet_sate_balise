@@ -1,4 +1,10 @@
 package lang.ast;
 
-public class DeleteEntityCmd {
+import lang.SimulationCommandContext;
+
+public record DeleteEntityCmd(String id) implements Command {
+    @Override
+    public void execute(SimulationCommandContext ctx) {
+        ctx.deleteEntity(id);
+    }
 }

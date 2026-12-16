@@ -75,4 +75,12 @@ public class Simulation {
     public List<Tracker> getTrackers() {
         return Collections.unmodifiableList(trackers);
     }
+
+    public boolean removeSatellite(String id) {
+        return satellites.removeIf(s -> s.getId().equals(id));
+    }
+
+    public boolean removeTracker(String id) {
+        return trackers.removeIf(t -> t.getId().equals(id));
+    }
 }

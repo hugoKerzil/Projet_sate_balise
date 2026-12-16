@@ -1,4 +1,10 @@
 package lang.ast;
 
-public class StepCmd {
+import lang.SimulationCommandContext;
+
+public record StepCmd(int steps) implements Command {
+    @Override
+    public void execute(SimulationCommandContext ctx) {
+        ctx.step(steps);
+    }
 }

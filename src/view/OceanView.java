@@ -115,4 +115,22 @@ public class OceanView extends NiSpace {
 
         g2.dispose();
     }
+
+    public void syncWith(List<Tracker> trackers, World world) {
+        trackerViews.removeIf(tv -> {
+            boolean exists = trackers.contains(tv.getTracker());
+            if (!exists) {
+                remove(tv);
+            }
+            return !exists;
+        });
+
+        for (Tracker trk : trackers) {
+            boolean alreadyShown = trackerViews.stream().anyMatch(tv -> tv.getTracker() == trk);
+            if (!alreadyShown) {
+                addTracker(trk);
+            }
+        }
+        refresh(world);
+    }
 }

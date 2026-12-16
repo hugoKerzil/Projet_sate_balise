@@ -73,4 +73,22 @@ public class SkyView extends NiSpace {
 
         g2.dispose();
     }
+
+    public void syncWith(List<Satellite> satellites, World world) {
+        satelliteViews.removeIf(sv -> {
+            boolean exists = satellites.contains(sv.getSatellite());
+            if (!exists) {
+                remove(sv);
+            }
+            return !exists;
+        });
+
+        for (Satellite sat : satellites) {
+            boolean alreadyShown = satelliteViews.stream().anyMatch(sv -> sv.getSatellite() == sat);
+            if (!alreadyShown) {
+                addSatellite(sat);
+            }
+        }
+        refresh(world);
+    }
 }
