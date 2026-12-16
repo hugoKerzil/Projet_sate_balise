@@ -2,6 +2,7 @@ package model.entity;
 
 import model.data.Data;
 import model.movement.HorizontalOrbitMovement;
+import model.movement.MovementStrategy;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,12 +16,12 @@ public class Satellite extends MobileEntity {
     /** Distance horizontale max (de part et d'autre) à laquelle le satellite capte une balise. */
     public static final int COMMUNICATION_RANGE = 36;
 
-    private final int speed;
+    private final int defaultSpeed;
     private final List<Data<?>> receivedData = new ArrayList<>();
 
     public Satellite(String id, int x, int y, int speed) {
         super(id, x, y, new HorizontalOrbitMovement(speed));
-        this.speed = Math.max(1, speed);
+        this.defaultSpeed = Math.max(1, speed);
     }
 
     /** @return vrai si la balise est dans la portée de communication horizontale du satellite. */
@@ -41,6 +42,17 @@ public class Satellite extends MobileEntity {
     }
 
     public int getSpeed() {
-        return speed;
+        if (getMovementStrategy() instanceof HorizontalOrbitMovement orbit) {
+            return orbit.getSpeed();
+        }
+        if (getMovementStrategy() == MovementStrategy.STATIONARY) {
+            return 0;
+        }
+        return defaultSpeed;
+    }
+
+    /** Restaure l'orbite horizontale initiale du satellite. */
+    public void restoreDefaultOrbit() {
+        setMovementStrategy(new HorizontalOrbitMovement(defaultSpeed));
     }
 }

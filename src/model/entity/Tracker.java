@@ -4,6 +4,7 @@ import eventHandler.EventHandler;
 import model.World;
 import model.activity.Activity;
 import model.activity.ExplorationCollection;
+import model.activity.ManualMovement;
 import model.data.Data;
 import model.movement.MovementStrategy;
 import model.sensor.DefaultSensors;
@@ -71,6 +72,29 @@ public class Tracker extends MobileEntity {
 
     public void setActivity(Activity activity) {
         this.activity = Objects.requireNonNull(activity);
+    }
+
+    /**
+     * Impose une stratégie de déplacement manuelle à la balise :
+     * bascule dans l'état {@link ManualMovement} afin que le cycle autonome ne l'écrase pas.
+     */
+    @Override
+    public void setMovementStrategy(MovementStrategy movementStrategy) {
+        super.setMovementStrategy(movementStrategy);
+        this.activity = new ManualMovement(movementStrategy);
+    }
+
+    /**
+     * Met à jour la stratégie de déplacement depuis l'activité courante
+     * sans interrompre le cycle d'activités actif.
+     */
+    public void applyActivityMovement(MovementStrategy movementStrategy) {
+        super.setMovementStrategy(movementStrategy);
+    }
+
+    /** Reprend le cycle autonome d'exploration, collecte, remontée et transmission. */
+    public void resumeAutonomousActivity() {
+        this.activity = new ExplorationCollection(this.random);
     }
 
     /** Effectue une mesure avec un capteur choisi au hasard, si la mémoire n'est pas pleine. */

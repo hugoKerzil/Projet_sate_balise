@@ -15,7 +15,7 @@ public class SurfaceWaiting implements Activity {
 
     @Override
     public void step(Tracker tracker, World world) {
-        tracker.setMovementStrategy(MovementStrategy.STATIONARY);
+        tracker.applyActivityMovement(MovementStrategy.STATIONARY);
     }
 
     @Override

@@ -24,7 +24,7 @@ public class ExplorationCollection implements Activity {
 
     @Override
     public void step(Tracker tracker, World world) {
-        tracker.setMovementStrategy(movement);
+        tracker.applyActivityMovement(movement);
         movement.move(tracker, world);
 
         if (movement.isLegFinished()) {

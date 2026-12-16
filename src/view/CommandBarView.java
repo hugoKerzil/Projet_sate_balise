@@ -23,7 +23,7 @@ public class CommandBarView extends JPanel {
 
         this.inputField = new JTextField();
         this.inputField.setToolTipText(
-                "Ex: satellite SAT-6 500 80 3 ; balise TRK-6 300 100 ; supprimer SAT-2 ; pause ; avancer 20"
+                "Ex: satellite SAT-6 500 80 3 ; balise TRK-6 300 100 ; mouvement TRK-1 fixe ; supprimer SAT-2 ; pause ; avancer 20"
         );
 
         this.runButton = new JButton("Exécuter");
@@ -46,7 +46,13 @@ public class CommandBarView extends JPanel {
         if (raw.isEmpty()) {
             return;
         }
-        onCommandSubmitted.accept(raw);
+        try {
+            onCommandSubmitted.accept(raw);
+            setSuccess(raw);
+        } catch (Exception ex) {
+            String message = ex.getMessage();
+            setError((message == null || message.isBlank()) ? ex.getClass().getSimpleName() : message);
+        }
     }
 
     public void setSuccess(String commandText) {

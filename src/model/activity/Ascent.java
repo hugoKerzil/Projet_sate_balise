@@ -15,7 +15,7 @@ public class Ascent implements Activity {
 
     @Override
     public void step(Tracker tracker, World world) {
-        tracker.setMovementStrategy(movement);
+        tracker.applyActivityMovement(movement);
         movement.move(tracker, world);
         if (tracker.getY() == 0) {
             tracker.setActivity(new SurfaceWaiting());
