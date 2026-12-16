@@ -31,8 +31,7 @@ public class SimulationLogger implements TransmissionEventListener {
         LOGGER.addHandler(handler);
     }
 
-    @Override
-    public void onDataTransmission(DataTransmissionEvent event) {
+    public static String formatTransmission(DataTransmissionEvent event) {
         StringBuilder sb = new StringBuilder();
         sb.append("Transmission effectuée : Tracker ")
                 .append(event.getTracker().getId())
@@ -45,7 +44,11 @@ public class SimulationLogger implements TransmissionEventListener {
         for (Data<?> d : event.getTransmittedData()) {
             sb.append(" | ").append(d.getType()).append(": ").append(d.getDetails());
         }
+        return sb.toString();
+    }
 
-        LOGGER.info(sb.toString());
+    @Override
+    public void onDataTransmission(DataTransmissionEvent event) {
+        LOGGER.info(formatTransmission(event));
     }
 }

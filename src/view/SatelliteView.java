@@ -3,6 +3,7 @@ package view;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
+import model.World;
 import model.entity.Satellite;
 import nicellipse.component.NiSpace;
 
@@ -19,12 +20,14 @@ public class SatelliteView extends NiSpace {
         this.satellite = satellite;
         setOpaque(false);
         setSize(72, 72);
-        refresh();
+        setLocation(satellite.getX() - getWidth() / 2, satellite.getY());
     }
 
-    /** Recopie la position du modèle (x = centre du satellite). */
-    public void refresh() {
-        setLocation(satellite.getX() - getWidth() / 2, satellite.getY());
+    /** Projette la position logique du satellite sur la largeur réelle du ciel. */
+    public void refresh(int skyWidth, World world) {
+        double scaleX = skyWidth / (double) world.width();
+        int screenX = (int) Math.round(satellite.getX() * scaleX) - getWidth() / 2;
+        setLocation(screenX, satellite.getY());
     }
 
     @Override

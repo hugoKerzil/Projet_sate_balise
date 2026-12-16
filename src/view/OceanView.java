@@ -5,18 +5,19 @@ import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import model.World;
 import model.entity.Tracker;
 import nicellipse.component.NiSpace;
 
 public class OceanView extends NiSpace {
 
     private static final class Bubble {
-        final int x;
+        final double xRatio;
         int y;
         final int size;
 
-        Bubble(int x, int y, int size) {
-            this.x = x;
+        Bubble(double xRatio, int y, int size) {
+            this.xRatio = xRatio;
             this.y = y;
             this.size = size;
         }
@@ -37,7 +38,7 @@ public class OceanView extends NiSpace {
         setLayout(null);
         Random rand = new Random(12);
         for (int i = 0; i < 22; i++) {
-            bubbles.add(new Bubble(rand.nextInt(1200), 20 + rand.nextInt(300), rand.nextInt(4) + 2));
+            bubbles.add(new Bubble(rand.nextDouble(), 20 + rand.nextInt(300), rand.nextInt(4) + 2));
         }
     }
 
@@ -51,13 +52,13 @@ public class OceanView extends NiSpace {
         return trackerViews;
     }
 
-    /** Recopie la position des balises depuis le modèle et anime les bulles (purement décoratives). */
-    public void refresh() {
+    /** Projette la position des balises sur la taille actuelle de l'océan et anime les bulles. */
+    public void refresh(World world) {
         int w = getWidth();
         int h = getHeight();
 
         for (TrackerView tv : trackerViews) {
-            tv.refresh(w);
+            tv.refresh(w, h, world);
         }
 
         for (Bubble b : bubbles) {
@@ -100,7 +101,7 @@ public class OceanView extends NiSpace {
 
         g2.setColor(new Color(200, 240, 255, 70));
         for (Bubble b : bubbles) {
-            g2.drawOval(b.x % Math.max(1, w), b.y % Math.max(1, h), b.size, b.size);
+            g2.drawOval((int) (b.xRatio * w), b.y % Math.max(1, h), b.size, b.size);
         }
 
         Path2D wave = new Path2D.Double();

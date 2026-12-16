@@ -2,6 +2,7 @@ package view;
 
 import java.awt.*;
 import java.awt.geom.Path2D;
+import model.World;
 import model.entity.Tracker;
 import nicellipse.component.NiSpace;
 
@@ -21,13 +22,19 @@ public class TrackerView extends NiSpace {
     }
 
     /**
-     * Recopie la position du modèle (x = centre de la balise, y = profondeur).
-     * Le dessin est maintenu entièrement visible dans l'océan.
+     * Projette la position logique de la balise sur la taille réelle de l'océan.
+     * Le dessin reste entièrement visible dans l'océan, quelle que soit la taille de la fenêtre.
      */
-    public void refresh(int oceanWidth) {
+    public void refresh(int oceanWidth, int oceanHeight, World world) {
+        double scaleX = oceanWidth / (double) world.width();
         int maxLeft = Math.max(0, oceanWidth - getWidth());
-        int left = Math.clamp(tracker.getX() - getWidth() / 2, 0, maxLeft);
-        setLocation(left, tracker.getY());
+        int left = Math.clamp((int) Math.round(tracker.getX() * scaleX) - getWidth() / 2, 0, maxLeft);
+
+        int maxTop = Math.max(0, oceanHeight - getHeight());
+        double scaleY = maxTop / (double) world.depth();
+        int top = Math.clamp((int) Math.round(tracker.getY() * scaleY), 0, maxTop);
+
+        setLocation(left, top);
     }
 
     @Override
