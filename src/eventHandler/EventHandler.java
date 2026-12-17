@@ -26,7 +26,6 @@ public class EventHandler {
         if (listeners == null || listeners.isEmpty()) {
             return;
         }
-        // Copie défensive pour autoriser un désabonnement pendant la notification
         for (Object listener : List.copyOf(listeners)) {
             event.sendTo(listener);
         }
